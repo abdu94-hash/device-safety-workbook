@@ -730,6 +730,8 @@ function toolMCDA(el){
 }
 
 /* Tool 6: ICSR */
+/* Format a date in the user's own time zone; toISOString() converts to UTC and can shift the day. */
+function localYMD(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function toolICSR(el){
   el.innerHTML=`
   <p class="small muted">Pairs with Task One. Check validity, classify seriousness, compute the reporting clock from the awareness date, and generate a narrative skeleton. Clocks shown are the headline figures for teaching; <strong>confirm the current requirement for each market</strong>.</p>
@@ -743,7 +745,7 @@ function toolICSR(el){
     </div>
     <div class="card"><div class="eyebrow">Seriousness and clock</div>
       ${field('Outcome', sel('s-outcome',[['death','Death'],['life','Life-threatening / unanticipated serious deterioration'],['serious','Serious injury or serious deterioration in health (incl. intervention to prevent it)'],['pht','Serious public-health threat'],['malf','Malfunction that could cause harm if it recurred (no harm this time)'],['near','Near miss — harm averted'],['none','Non-serious event']]))}
-      ${field('Date of awareness (manufacturer or representative)', `<input type="date" id="s-date" value="${new Date().toISOString().slice(0,10)}">`)}
+      ${field('Date of awareness (manufacturer or representative)', `<input type="date" id="s-date" value="${localYMD(new Date())}">`)}
       <div id="s-clock"></div>
     </div>
   </div>
@@ -765,7 +767,7 @@ function toolICSR(el){
   const S=$('#s-outcome');
   function clocks(){
     const v=S.value; const d=$('#s-date').value; const base=d?new Date(d+'T00:00:00'):null;
-    const add=(n,working)=>{ if(!base) return '—'; const x=new Date(base); if(working){ let k=0; while(k<n){ x.setDate(x.getDate()+1); if(x.getDay()!==0&&x.getDay()!==6) k++; } } else x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
+    const add=(n,working)=>{ if(!base) return '—'; const x=new Date(base); if(working){ let k=0; while(k<n){ x.setDate(x.getDate()+1); if(x.getDay()!==0&&x.getDay()!==6) k++; } } else x.setDate(x.getDate()+n); return localYMD(x); };
     let ser, cls, rows;
     if(v==='death'||v==='life'){ ser='Serious — expedited, shortest clock'; cls='red'; rows=[['EU MDR (Art. 87)','Immediately, and not later than 10 days after awareness for death or unanticipated serious deterioration',add(10)],['FDA 21 CFR 803 (manufacturer)','30 calendar days (5 working days if remedial action is needed to prevent an unreasonable risk of substantial harm)',add(30)+' / '+add(5,true)],['Health Canada','10 days for death or serious deterioration',add(10)]]; }
     else if(v==='serious'){ ser='Serious — expedited'; cls='red'; rows=[['EU MDR (Art. 87)','Not later than 15 days after awareness of a serious incident',add(15)],['FDA 21 CFR 803 (manufacturer)','30 calendar days',add(30)],['Health Canada','30 days where the incident could lead to death or serious deterioration; 10 days where it did',add(30)+' / '+add(10)]]; }
